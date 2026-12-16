@@ -1,0 +1,10 @@
+
+{
+  "name": "MiniBank",
+  "short_name": "MiniBank",
+  "description": "A fun pocket-money and savings app for kids.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f2f5fa",
+  "theme_color": "#102d55"
+}
