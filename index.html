@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102d55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>MiniBank</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#f2f5fa;
+  color:#182b45;
+  font-family:Arial,sans-serif;
+}
+header {
+  background:#102d55;
+  color:white;
+  padding:25px 22px 35px;
+  border-radius:0 0 25px 25px;
+}
+.top {display:flex;justify-content:space-between;align-items:center}
+.logo {font-size:25px;font-weight:800}
+.demo {font-size:11px;background:#244a70;padding:8px 12px;border-radius:20px}
+.balance-label {margin-top:35px;color:#c5d5e8;font-size:14px}
+.balance {font-size:38px;font-weight:bold;margin-top:8px}
+.sub {color:#c5d5e8;font-size:12px;margin-top:8px}
+main {max-width:600px;margin:auto;padding:20px}
+h3 {margin:12px 0 15px}
+.actions {display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.action {
+  border:0;border-radius:16px;padding:18px 5px;
+  background:white;color:#18395f;font-weight:bold;
+  box-shadow:0 3px 12px #152b4610;cursor:pointer;
+}
+.action span {display:block;font-size:25px;margin-bottom:8px}
+.card {
+  background:white;border-radius:18px;padding:19px;
+  margin-top:22px;box-shadow:0 3px 12px #152b460b;
+}
+.goal-row,.transaction {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;
+}
+.progress {height:11px;background:#e8edf5;border-radius:20px;margin:17px 0 8px;overflow:hidden}
+.progress div {height:100%;background:#4784e8;border-radius:20px;width:36%}
+.small {font-size:12px;color:#78879a}
+input {
+  width:100%;padding:13px;border:1px solid #dce3ed;
+  border-radius:11px;font-size:16px;margin:10px 0;
+}
+.primary {
+  border:0;background:#174b82;color:white;padding:13px;
+  border-radius:11px;width:100%;font-weight:bold;cursor:pointer;
+}
+.transaction {padding:13px 0;border-bottom:1px solid #edf0f5}
+.transaction:last-child {border:0}
+.tx-icon {
+  width:40px;height:40px;border-radius:12px;
+  display:grid;place-items:center;background:#edf3ff;font-size:20px;
+}
+.tx-left {display:flex;align-items:center;gap:12px}
+.green {color:#16864b}
+.red {color:#d45b4b}
+footer {text-align:center;color:#929eae;font-size:11px;padding:25px}
+button:active {transform:scale(.98)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="logo">🏦 MiniBank</div>
+    <div class="demo">DEMO ACCOUNT</div>
+  </div>
+  <div class="balance-label">Total balance</div>
+  <div class="balance" id="balance">₺2,450.00</div>
+  <div class="sub">My personal savings account</div>
+</header>
+
+<main>
+  <h3>Quick actions</h3>
+  <div class="actions">
+    <button class="action" onclick="openAction('add')">
+      <span>➕</span>Add money
+    </button>
+    <button class="action" onclick="openAction('spend')">
+      <span>🛍️</span>Spend
+    </button>
+    <button class="action" onclick="openAction('save')">
+      <span>🐷</span>Save
+    </button>
+  </div>
+
+  <section class="card" id="actionCard" hidden>
+    <h3 id="actionTitle">Add money</h3>
+    <input id="amount" type="number" min="0.01" step="0.01"
+      placeholder="Enter amount (₺)">
+    <button class="primary" onclick="submitAction()">Confirm</button>
+    <p class="small" id="message"></p>
+  </section>
+
+  <section class="card">
+    <h3>🎯 My savings goal</h3>
+    <div class="goal-row">
+      <b>🚲 New bicycle</b>
+      <span id="goalNumbers" class="small">₺1,800 / ₺5,000</span>
+    </div>
+    <div class="progress"><div id="goalBar"></div></div>
+    <div class="small" id="goalPercent">36% completed</div>
+  </section>
+
+  <section class="card">
+    <h3>📜 Recent activity</h3>
+    <div id="transactions"></div>
+  </section>
+
+  <footer>
+    MiniBank · Educational demo · Not a real bank
+  </footer>
+</main>
+
+<script>
+let balance = 2450;
+let savings = 1800;
+const goal = 5000;
+let currentAction = "";
+let transactions = [
+  {name:"Weekly allowance",amount:250,type:"in"},
+  {name:"Bought a toy",amount:150,type:"out"},
+  {name:"Birthday money",amount:500,type:"in"}
+];
+
+const money = n => "₺" + n.toLocaleString("en-US",{
+  minimumFractionDigits:2,maximumFractionDigits:2
+});
+
+function render() {
+  document.getElementById("balance").textContent=money(balance);
+  document.getElementById("goalNumbers").textContent=
+    money(savings)+" / "+money(goal);
+  document.getElementById("goalBar").style.width=
+    Math.min(100,savings/goal*100)+"%";
+  document.getElementById("goalPercent").textContent=
+    Math.round(savings/goal*100)+"% completed";
+
+  document.getElementById("transactions").innerHTML =
+    transactions.slice(0,10).map(t=>`
+      <div class="transaction">
+        <div class="tx-left">
+          <div class="tx-icon">${t.type==="out"?"🛍️":t.type==="save"?"🐷":"💰"}</div>
+          <div><b>${t.name}</b><div class="small">Demo transaction</div></div>
+        </div>
+        <b class="${t.type==="out"?"red":"green"}">
+          ${t.type==="out"?"-":"+"}${money(t.amount)}
+        </b>
+      </div>
+    `).join("");
+}
+
+function openAction(action) {
+  currentAction=action;
+  const titles={add:"➕ Add money",spend:"🛍️ Spend money",save:"🐷 Save money"};
+  document.getElementById("actionTitle").textContent=titles[action];
+  document.getElementById("actionCard").hidden=false;
+  document.getElementById("amount").value="";
+  document.getElementById("message").textContent="";
+  document.getElementById("actionCard").scrollIntoView({behavior:"smooth"});
+}
+
+function submitAction() {
+  const input=document.getElementById("amount");
+  const amount=Number(input.value);
+  const message=document.getElementById("message");
+
+  if(!Number.isFinite(amount)||amount<=0) {
+    message.textContent="Please enter a valid amount.";
+    return;
+  }
+
+  if(currentAction!=="add" && amount>balance) {
+    message.textContent="Not enough money in your balance!";
+    return;
+  }
+
+  if(amount>10000) {
+    message.textContent="Demo limit is ₺10,000 per transaction.";
+    return;
+  }
+
+  if(currentAction==="add") {
+    balance+=amount;
+    transactions.unshift({name:"Money received",amount,type:"in"});
+  } else if(currentAction==="spend") {
+    balance-=amount;
+    transactions.unshift({name:"Purchase",amount,type:"out"});
+  } else {
+    balance-=amount;
+    savings+=amount;
+    transactions.unshift({name:"Added to savings",amount,type:"save"});
+  }
+
+  render();
+  input.value="";
+  message.textContent="Transaction completed! 🎉";
+}
+
+render();
+
+if("serviceWorker" in navigator) {
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
