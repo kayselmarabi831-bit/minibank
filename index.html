@@ -149,6 +149,14 @@ const money = n => "₺" + n.toLocaleString("en-US",{
 });
 
 function render() {
+
+  localStorage.setItem("minibankData", JSON.stringify({
+    balance,
+    savings,
+    transactions
+  }));
+
+  document.getElementById("balance").textContent=money(balance);
   document.getElementById("balance").textContent=money(balance);
   document.getElementById("goalNumbers").textContent=
     money(savings)+" / "+money(goal);
