@@ -221,9 +221,16 @@ function submitAction() {
     transactions.unshift({name:"Added to savings",amount,type:"save"});
   }
 
-  render();
-  input.value="";
-  message.textContent="Transaction completed! 🎉";
+render();
+
+localStorage.setItem("minibankData", JSON.stringify({
+  balance,
+  savings,
+  transactions
+}));
+
+input.value="";
+message.textContent="Transaction completed! 🎉";
 }
 
 render();
