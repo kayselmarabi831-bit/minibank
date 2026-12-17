@@ -125,11 +125,20 @@ button:active {transform:scale(.98)}
 </main>
 
 <script>
-let balance = 2450;
-let savings = 1800;
+const savedData = JSON.parse(
+  localStorage.getItem("minibankData") || "null"
+);
+
+let balance = savedData?.balance ?? 2450;
+let savings = savedData?.savings ?? 1800;
 const goal = 5000;
 let currentAction = "";
-let transactions = [
+
+let transactions = savedData?.transactions ?? [
+  {name:"Weekly allowance",amount:250,type:"in"},
+  {name:"Bought a toy",amount:150,type:"out"},
+  {name:"Birthday money",amount:500,type:"in"}
+];
   {name:"Weekly allowance",amount:250,type:"in"},
   {name:"Bought a toy",amount:150,type:"out"},
   {name:"Birthday money",amount:500,type:"in"}
